@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "dev.zaryxstudios.zaryxnear.proto";
+option java_outer_classname = "PluginGen";
+
+service PluginGenerator {
+  rpc GeneratePlugin(PluginRequest) returns (PluginResponse);
+}
+
+message PluginRequest {
+  string description = 1;
+  string minecraft_version = 2;
+  string server_platform = 3;
+  repeated string features = 4;
+  string package_name = 5;
+  string plugin_name = 6;
+  optional string additional_info = 7;
+}
+
+message PluginResponse {
+  bool success = 1;
+  string source_code = 2;
+  string error_message = 3;
+  int64 tokens_used = 4;
+}

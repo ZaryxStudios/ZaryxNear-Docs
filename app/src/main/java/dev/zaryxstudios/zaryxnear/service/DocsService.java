@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import dev.zaryxstudios.zaryxnear.ai.context.docs.community.config.DocList;
 import dev.zaryxstudios.zaryxnear.dto.DocResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.core.io.support.ResourcePatternUtils;
@@ -22,6 +23,7 @@ import java.util.stream.Collectors;
  * Implements efficient caching with O(1) lookup time using ConcurrentHashMap.
  *
  * During startup, this service scans classpath resources and caches token counts.
+ * The backup docs path is configurable via {@code app.docs.backup-path}.
  *
  * @author Zaryx Studios
  * @since 1.0.0
@@ -39,7 +41,12 @@ public class DocsService {
     private final Map<String, Set<String>> categoryCache = new ConcurrentHashMap<>();
 
     private static final String DOCS_PATTERN = "classpath:docs/**/*.md";
-    private static final long MAX_IN_MEMORY_SIZE = 256 * 1024; // 256KB
+
+    @Value("${app.docs.backup-path:classpath:backup-docs/**/*.md}")
+    private String backupDocsPattern;
+
+    @Value("${app.docs.max-in-memory-size:262144}")
+    private long maxInMemorySize;
 
     @PostConstruct
     public void loadDocs() {
@@ -85,7 +92,7 @@ public class DocsService {
     private String readResourceContent(Resource resource) throws IOException {
         long contentLength = resource.contentLength();
 
-        if (contentLength > MAX_IN_MEMORY_SIZE) {
+        if (contentLength > maxInMemorySize) {
             return streamLargeFile(resource);
         }
 
@@ -176,9 +183,9 @@ public class DocsService {
     }
 
     private void loadFromBackup() {
-        log.info("Attempting to load docs from backup location...");
+        log.info("Attempting to load docs from backup location: {}", backupDocsPattern);
         try {
-            Resource[] resources = ResourcePatternUtils.getResourcePatternResolver(resourceLoader).getResources("classpath:backup-docs/**/*.md");
+            Resource[] resources = ResourcePatternUtils.getResourcePatternResolver(resourceLoader).getResources(backupDocsPattern);
             for (Resource resource : resources) {
                 if (!resource.exists() || !resource.isReadable()) continue;
                 String uri = resource.getURI().toString();

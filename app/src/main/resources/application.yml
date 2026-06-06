@@ -9,7 +9,54 @@ spring:
   grpc:
     server:
       port: 9093
-      max-inbound-message-size: 52428800
+      max-inbound-message-size: 10485760  # 10MB
+      # Enable TLS in production with valid certificates:
+      # security:
+      #   enabled: true
+      #   certificate-chain: file:/certs/server.crt
+      #   private-key: file:/certs/server.pem
 
-anthropic:
-  api-key: ${ANTHROPIC_API_KEY}
+nvidia:
+  api-key: ${NVIDIA_API_KEY:}
+  model: meta/llama-3.1-70b-instruct
+  endpoint: https://integrate.api.nvidia.com/v1/chat/completions
+  max-tokens: 4096
+  temperature: 0.2
+
+  retry:
+    max-attempts: 3
+    initial-backoff-ms: 1000
+    max-backoff-ms: 10000
+
+app:
+  grpc:
+    api-key: ${APP_GRPC_API_KEY:}
+
+  docs:
+    backup-path: "classpath:backup-docs/**/*.md"
+    max-in-memory-size: 262144  # 256KB
+
+  jar-upload:
+    max-size-bytes: 10485760     # 10MB max JAR upload
+    allowed-extensions: .jar,.zip
+
+  cache:
+    generated-docs:
+      enabled: true
+      max-size: 100
+      ttl-minutes: 60
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+    metrics:
+      enabled: true
+    prometheus:
+      enabled: true

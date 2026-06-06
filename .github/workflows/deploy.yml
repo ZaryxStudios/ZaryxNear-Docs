@@ -53,6 +53,9 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Run tests
+        run: mvn -pl app,autogen -am clean test
+
       - name: Build with Maven
         run: mvn -pl app,autogen -am clean package -DskipTests
 
