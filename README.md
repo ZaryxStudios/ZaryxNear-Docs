@@ -152,7 +152,7 @@ Required environment variables (see `.env.example`):
 ## Contact
 
 Zaryx Studios
-📧 docs@zaryxnear.dev
+📧 zaryxnear@zaryxstudios.dev
 
 ## Support the project
 
